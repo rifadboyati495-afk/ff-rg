@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RG Rifad - Digital Hub & App Store</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: #0f172a;
+      --card-2: #162038;
+      --border: #233354;
+      --neon: #00f0ff;
+      --neon-2: #3b82f6;
+      --pink: #e2136e;
+      --green: #10b981;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 50px;
+    }
+
+    /* Header & Site Profile */
+    header {
+      background: linear-gradient(135deg, #0b1326, #111c38);
+      border-bottom: 1px solid var(--border);
+      padding: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand img {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--neon);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
+      background: #1e293b;
+      cursor: pointer;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--neon);
+      letter-spacing: 0.3px;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .admin-toggle-btn {
+      display: none;
+      background: rgba(0, 240, 255, 0.12);
+      color: var(--neon);
+      border: 1px solid var(--neon);
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 16px auto;
+      padding: 0 14px;
+    }
+
+    /* Filter Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: var(--neon-2);
+      color: #fff;
+      border-color: var(--neon);
+    }
+
+    /* Admin Panel */
+    .admin-panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--neon);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 20px;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.1);
+    }
+
+    .admin-panel.open {
+      display: block;
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 16px;
+      color: var(--neon);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 540px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+      margin-bottom: 4px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: #080d1a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--neon);
+    }
+
+    textarea {
+      min-height: 75px;
+      resize: vertical;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 12px;
+      transition: 0.15s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(90deg, #0284c7, #2563eb);
+      color: #fff;
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #032218;
+    }
+
+    .btn-bkash {
+      background: var(--pink);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    /* Feed Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      background: #1e293b;
+      color: var(--neon);
+      border: 1px solid #334155;
+    }
+
+    .badge.app {
+      background: rgba(226, 19, 110, 0.15);
+      color: #ff5ca3;
+      border-color: var(--pink);
+    }
+
+    .card-title {
+      margin: 6px 0 4px;
+      font-size: 17px;
+      color: #fff;
+    }
+
+    .card-desc {
+      margin: 6px 0 12px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+    }
+
+    .media-preview {
+      width: 100%;
+      max-height: 360px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      background: #000;
+      object-fit: contain;
+    }
+
+    .price-box {
+      background: rgba(226, 19, 110, 0.12);
+      border: 1px solid var(--pink);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .price-tag {
+      font-size: 18px;
+      font-weight: 800;
+      color: #ff66aa;
+    }
+
+    .bkash-info {
+      font-size: 13px;
+      color: #fbcfe8;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .card-actions a, .card-actions button {
+      flex: 1;
+      min-width: 130px;
+      text-align: center;
+      text-decoration: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+
+    .dl-link {
+      background: var(--green);
+      color: #042f2e;
+    }
+
+    .buy-btn {
+      background: var(--pink);
+      color: #fff;
+    }
+
+    .del-post-btn {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid var(--danger) !important;
+      max-width: 110px;
+    }
+
+    /* Order Modal */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-bg.show {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--pink);
+      border-radius: 14px;
+      max-width: 420px;
+      width: 100%;
+      padding: 18px;
+    }
+
+    .order-item {
+      background: #080d1a;
+      border: 1px solid var(--border);
+      padding: 10px;
+      border-radius: 8px;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+
+    .status-bar {
+      font-size: 12px;
+      color: var(--neon);
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Profile Header -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <img id="siteAvatar" src="https://via.placeholder.com/100/0f172a/00f0ff?text=RG" alt="Profile" title="৫ বার ট্যাপ করলে অ্যাডমিন লগইন খুলবে" />
+        <div>
+          <h1 id="siteName">RG Rifad Official</h1>
+          <p id="siteBio">Apps, Videos, Files & Digital Store</p>
+        </div>
+      </div>
+      <button class="admin-toggle-btn" id="openAdminBtn">Admin Panel</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="status-bar" id="connStatus">ডেটাবেসের সাথে যুক্ত হচ্ছে...</div>
+
+    <!-- Admin Control Panel -->
+    <div class="admin-panel" id="adminPanel">
+      <div class="section-title">
+        <span>অ্যাডমিন কন্ট্রোল প্যানেল</span>
+        <button id="logoutAdminBtn" style="background:#334155;color:#fff;border:none;padding:5px 10px;border-radius:6px;cursor:pointer;font-size:12px;">লগআউট</button>
+      </div>
+
+      <!-- 1. Website Profile & bKash Settings -->
+      <details style="margin-bottom:14px;background:#0b1222;padding:10px;border-radius:10px;border:1px solid var(--border);">
+        <summary style="cursor:pointer;font-weight:700;color:#38bdf8;">১. ওয়েবসাইট প্রোফাইল ও বিকাশ নম্বর সেটিংস</summary>
+        <label>ওয়েবসাইটের নাম</label>
+        <input type="text" id="editSiteName" placeholder="যেমন: RG Rifad Official" />
+
+        <label>বায়ো / সাবটাইটেল</label>
+        <input type="text" id="editSiteBio" placeholder="যেমন: Free Fire Tools, Apps & Media" />
+
+        <label>প্রোফাইল ছবি আপলোড করুন (ফোন থেকে) অথবা ছবির লিংক দিন</label>
+        <input type="file" id="avatarFileInput" accept="image/*" />
+        <input type="text" id="editSiteAvatarUrl" placeholder="অথবা ছবির সরাসরি URL পেস্ট করুন" style="margin-top:6px;" />
+
+        <label>ডিফল্ট বিকাশ নম্বর (Personal/Merchant)</label>
+        <input type="text" id="editDefaultBkash" placeholder="01XXXXXXXXX" />
+
+        <button class="btn btn-green" id="saveProfileBtn">প্রোফাইল ও বিকাশ সেভ করুন</button>
+      </details>
+
+      <!-- 2. Create New Post / App / Video / File -->
+      <div style="background:#0b1222;padding:12px;border-radius:10px;border:1px solid var(--border);">
+        <div style="font-weight:700;color:#38bdf8;margin-bottom:6px;">২. নতুন পোস্ট / ছবি / ভিডিও / ফাইল / অ্যাপস আপলোড</div>
+
+        <label>পোস্টের ধরন বেছে নিন</label>
+        <select id="postType">
+          <option value="text">সাধারণ লেখা (Text Post)</option>
+          <option value="image">ছবি (Image + Download)</option>
+          <option value="video">ভিডিও (Video Player + Download)</option>
+          <option value="file">যেকোনো ফাইল (ZIP / PDF / Config / Media)</option>
+          <option value="app">অ্যাপস / APK (দাম ও বিকাশ পেমেন্টসহ)</option>
+        </select>
+
+        <label>শিরোনাম (Title)</label>
+        <input type="text" id="postTitle" placeholder="পোস্ট বা অ্যাপসের নাম লিখুন..." />
+
+        <label>বিস্তারিত বিবরণ (Description)</label>
+        <textarea id="postDesc" placeholder="বিস্তারিত তথ্য বা নির্দেশনা লিখুন..."></textarea>
+
+        <!-- File Picker or Direct URL -->
+        <div id="mediaInputGroup" style="display:none;">
+          <label>ফোন থেকে ফাইল সিলেক্ট করুন (ছোট ফাইল ২.৫ MB পর্যন্ত সরাসরি সেভ হবে)</label>
+          <input type="file" id="postFileInput" />
+
+          <label>অথবা বড় ফাইল/ভিডিও/APK-এর ডাউনলোড লিংক দিন (Google Drive / MediaFire / GitHub)</label>
+          <input type="text" id="postMediaUrl" placeholder="https://..." />
+        </div>
+
+        <!-- App Price & bKash Fields -->
+        <div id="appPricingGroup" style="display:none;">
+          <div class="grid-2">
+            <div>
+              <label>অ্যাপসের দাম (টাকায় - ফ্রি হলে 0 লিখুন)</label>
+              <input type="number" id="appPrice" placeholder="যেমন: 150" />
+            </div>
+            <div>
+              <label>বিকাশ নম্বর (এই অ্যাপসের জন্য)</label>
+              <input type="text" id="appBkash" placeholder="01XXXXXXXXX" />
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" id="publishPostBtn">পাবলিশ করুন</button>
+      </div>
+
+      <!-- 3. Customer bKash Orders -->
+      <details style="margin-top:14px;background:#0b1222;padding:10px;border-radius:10px;border:1px solid var(--border);">
+        <summary style="cursor:pointer;font-weight:700;color:#ff66aa;">৩. কাস্টমার বিকাশ অর্ডার লিস্ট দেখুন</summary>
+        <div id="ordersList" style="margin-top:8px;">কোনো অর্ডার নেই।</div>
+      </details>
+    </div>
+
+    <!-- Category Filter Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" data-filter="all">সব পোস্ট</button>
+      <button class="tab-btn" data-filter="app">অ্যাপস (Store)</button>
+      <button class="tab-btn" data-filter="video">ভিডিও</button>
+      <button class="tab-btn" data-filter="image">ছবি</button>
+      <button class="tab-btn" data-filter="file">ফাইল</button>
+      <button class="tab-btn" data-filter="text">লেখা</button>
+    </div>
+
+    <!-- Public Feed -->
+    <div id="feedContainer"></div>
+  </div>
+
+  <!-- bKash Payment Modal for Users -->
+  <div class="modal-bg" id="bkashModal">
+    <div class="modal-box">
+      <h3 style="margin-top:0;color:#ff66aa;">বিকাশ পেমেন্ট ও অর্ডার</h3>
+      <p id="modalAppInfo" style="font-size:14px;color:#e2e8f0;line-height:1.5;"></p>
+
+      <div style="background:#1e1024;border:1px dashed var(--pink);padding:10px;border-radius:8px;margin-bottom:10px;">
+        <div style="font-size:12px;color:#fbcfe8;">নিচের বিকাশ নম্বরে Send Money করুন:</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
+          <strong id="modalBkashNumber" style="font-size:18px;color:#fff;">01XXXXXXXXX</strong>
+          <button id="copyBkashBtn" style="background:var(--pink);color:#fff;border:none;padding:5px 10px;border-radius:6px;cursor:pointer;font-size:12px;">নম্বর কপি</button>
+        </div>
+      </div>
+
+      <label>আপনার নাম / টেলিগ্রাম বা হোয়াটসঅ্যাপ নম্বর</label>
+      <input type="text" id="buyerContact" placeholder="যেমন: 017XXXXXXXX" />
+
+      <label>যে বিকাশ নম্বর থেকে টাকা পাঠিয়েছেন</label>
+      <input type="text" id="buyerSenderNum" placeholder="01XXXXXXXXX" />
+
+      <label>Transaction ID (TrxID)</label>
+      <input type="text" id="buyerTrxId" placeholder="যেমন: B8K92L10XP" />
+
+      <div style="display:flex;gap:10px;margin-top:12px;">
+        <button class="btn btn-bkash" id="submitOrderBtn" style="margin-top:0;">পেমেন্ট কনফার্ম করুন</button>
+        <button class="btn" id="closeModalBtn" style="margin-top:0;background:#334155;color:#fff;">বাতিল</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Login Modal -->
+  <div class="modal-bg" id="loginModal">
+    <div class="modal-box" style="border-color:var(--neon);">
+      <h3 style="margin-top:0;color:var(--neon);">অ্যাডমিন লগইন</h3>
+      <p style="font-size:13px;color:var(--muted);">পোস্ট আপলোড, প্রোফাইল পরিবর্তন বা রিমুভ করতে পাসওয়ার্ড দিন।</p>
+      <input type="password" id="adminPassInput" placeholder="অ্যাডমিন পাসওয়ার্ড লিখুন..." />
+      <div style="display:flex;gap:10px;margin-top:12px;">
+        <button class="btn btn-primary" id="verifyAdminBtn" style="margin-top:0;">লগইন</button>
+        <button class="btn" id="closeLoginModalBtn" style="margin-top:0;background:#334155;color:#fff;">বন্ধ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      push,
+      onValue,
+      remove
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    // অ্যাডমিন পাসওয়ার্ড (চাইলে পরিবর্তন করতে পারবেন)
+    const ADMIN_PASSWORD = "rifad123";
+
+    // আপনার Firebase Realtime Database কনফিগারেশন
+    const firebaseConfig = {
+      projectId: "rg-rifad",
+      databaseURL: "https://rg-rifad-default-rtdb.firebaseio.com"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const profileRef = ref(db, "siteProfile");
+    const postsRef = ref(db, "posts");
+    const ordersRef = ref(db, "orders");
+
+    let isAdmin = sessionStorage.getItem("rg_admin") === "1";
+    let currentFilter = "all";
+    let allPosts = [];
+    let defaultBkashNumber = "01XXXXXXXXX";
+    let selectedOrderApp = null;
+    let avatarTapCount = 0;
+    let avatarTapTimer = null;
+
+    // Elements
+    const connStatus = document.getElementById("connStatus");
+    const adminPanel = document.getElementById("adminPanel");
+    const openAdminBtn = document.getElementById("openAdminBtn");
+    const siteAvatar = document.getElementById("siteAvatar");
+    const loginModal = document.getElementById("loginModal");
+    const postType = document.getElementById("postType");
+    const mediaInputGroup = document.getElementById("mediaInputGroup");
+    const appPricingGroup = document.getElementById("appPricingGroup");
+    const feedContainer = document.getElementById("feedContainer");
+
+    function updateAdminUI() {
+      if (isAdmin) {
+        openAdminBtn.style.display = "inline-block";
+        openAdminBtn.textContent = "Admin Active";
+        adminPanel.classList.add("open");
+      } else {
+        openAdminBtn.style.display = "none";
+        adminPanel.classList.remove("open");
+      }
+      renderPosts();
+    }
+
+    function openAdminLoginPrompt() {
+      if (isAdmin) {
+        openAdminBtn.style.display = "inline-block";
+        adminPanel.classList.toggle("open");
+      } else {
+        loginModal.classList.add("show");
+      }
+    }
+
+    // Secret trigger: 5 taps on profile avatar within 1.5s
+    siteAvatar.onclick = () => {
+      avatarTapCount += 1;
+      clearTimeout(avatarTapTimer);
+      avatarTapTimer = setTimeout(() => {
+        avatarTapCount = 0;
+      }, 1500);
+
+      if (avatarTapCount >= 5) {
+        avatarTapCount = 0;
+        openAdminLoginPrompt();
+      }
+    };
+
+    // Optional URL hash trigger (#admin)
+    if (window.location.hash === "#admin") {
+      setTimeout(openAdminLoginPrompt, 200);
+    }
+
+    openAdminBtn.onclick = () => {
+      if (isAdmin) {
+        adminPanel.classList.toggle("open");
+      } else {
+        openAdminLoginPrompt();
+      }
+    };
+
+    document.getElementById("closeLoginModalBtn").onclick = () => {
+      loginModal.classList.remove("show");
+    };
+
+    document.getElementById("verifyAdminBtn").onclick = () => {
+      const pass = document.getElementById("adminPassInput").value;
+      if (pass === ADMIN_PASSWORD) {
+        isAdmin = true;
+        sessionStorage.setItem("rg_admin", "1");
+        loginModal.classList.remove("show");
+        document.getElementById("adminPassInput").value = "";
+        updateAdminUI();
+      } else {
+        alert("ভুল পাসওয়ার্ড!");
+      }
+    };
+
+    document.getElementById("logoutAdminBtn").onclick = () => {
+      isAdmin = false;
+      sessionStorage.removeItem("rg_admin");
+      updateAdminUI();
+    };
+
+    // Dynamic Form Fields by Post Type
+    postType.onchange = () => {
+      const val = postType.value;
+      mediaInputGroup.style.display = val === "text" ? "none" : "block";
+      appPricingGroup.style.display = val === "app" ? "block" : "none";
+      if (val === "app" && !document.getElementById("appBkash").value) {
+        document.getElementById("appBkash").value = defaultBkashNumber;
+      }
+    };
+
+    // Helper: Convert small local file to Base64 Data URL
+    function fileToDataURL(file) {
+      return new Promise((resolve, reject) => {
+        if (file.size > 2.5 * 1024 * 1024) {
+          reject(new Error("ফাইলটি ২.৫ MB-এর বড়। বড় ভিডিও বা APK ফাইল Google Drive/MediaFire-এ আপলোড করে লিংক দিন।"));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("ফাইল পড়তে সমস্যা হয়েছে।"));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Load Site Profile
+    onValue(profileRef, (snap) => {
+      connStatus.textContent = "লাইভ কানেক্টেড • RG Rifad Database";
+      const data = snap.val();
+      if (data) {
+        document.getElementById("siteName").textContent = data.name || "RG Rifad Official";
+        document.getElementById("siteBio").textContent = data.bio || "Apps, Videos, Files & Digital Store";
+        if (data.avatar) siteAvatar.src = data.avatar;
+        defaultBkashNumber = data.bkash || "01XXXXXXXXX";
+
+        document.getElementById("editSiteName").value = data.name || "";
+        document.getElementById("editSiteBio").value = data.bio || "";
+        document.getElementById("editSiteAvatarUrl").value = data.avatar || "";
+        document.getElementById("editDefaultBkash").value = data.bkash || "";
+      }
+    });
+
+    // Save Site Profile
+    document.getElementById("saveProfileBtn").onclick = async () => {
+      const name = document.getElementById("editSiteName").value.trim() || "RG Rifad Official";
+      const bio = document.getElementById("editSiteBio").value.trim() || "Apps, Videos, Files & Digital Store";
+      const bkash = document.getElementById("editDefaultBkash").value.trim() || "01XXXXXXXXX";
+      let avatar = document.getElementById("editSiteAvatarUrl").value.trim();
+
+      const avatarFile = document.getElementById("avatarFileInput").files[0];
+      if (avatarFile) {
+        try {
+          avatar = await fileToDataURL(avatarFile);
+        } catch (e) {
+          alert(e.message);
+          return;
+        }
+      }
+
+      await set(profileRef, { name, bio, avatar, bkash });
+      alert("ওয়েবসাইটের প্রোফাইল ও বিকাশ নম্বর আপডেট হয়েছে!");
+    };
+
+    // Publish New Post
+    document.getElementById("publishPostBtn").onclick = async () => {
+      const type = postType.value;
+      const title = document.getElementById("postTitle").value.trim();
+      const desc = document.getElementById("postDesc").value.trim();
+      let mediaUrl = document.getElementById("postMediaUrl").value.trim();
+      let fileName = "download_file";
+
+      if (!title && !desc) {
+        alert("অন্তত শিরোনাম বা বিবরণ লিখুন।");
+        return;
+      }
+
+      const fileObj = document.getElementById("postFileInput").files[0];
+      if (fileObj) {
+        fileName = fileObj.name;
+        try {
+          mediaUrl = await fileToDataURL(fileObj);
+        } catch (e) {
+          alert(e.message);
+          return;
+        }
+      } else if (mediaUrl) {
+        fileName = title ? title.replace(/\s+/g, "_") : "download_item";
+      }
+
+      const price = type === "app" ? Number(document.getElementById("appPrice").value || 0) : 0;
+      const bkash = type === "app" ? (document.getElementById("appBkash").value.trim() || defaultBkashNumber) : "";
+
+      await push(postsRef, {
+        type,
+        title,
+        desc,
+        mediaUrl,
+        fileName,
+        price,
+        bkash,
+        createdAt: new Date().toLocaleString("bn-BD")
+      });
+
+      // Reset form
+      document.getElementById("postTitle").value = "";
+      document.getElementById("postDesc").value = "";
+      document.getElementById("postMediaUrl").value = "";
+      document.getElementById("postFileInput").value = "";
+      document.getElementById("appPrice").value = "";
+      alert("সফলভাবে পাবলিশ হয়েছে!");
+    };
+
+    // Load Posts Live
+    onValue(postsRef, (snap) => {
+      allPosts = [];
+      snap.forEach((child) => {
+        allPosts.unshift({ id: child.key, ...child.val() });
+      });
+      renderPosts();
+    });
+
+    // Category Filter Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        renderPosts();
+      };
+    });
+
+    // Render Feed
+    function renderPosts() {
+      const filtered = currentFilter === "all"
+        ? allPosts
+        : allPosts.filter((p) => p.type === currentFilter);
+
+      if (filtered.length === 0) {
+        feedContainer.innerHTML = `<div class="card" style="text-align:center;color:var(--muted);">এখনো কোনো পোস্ট আপলোড করা হয়নি।</div>`;
+        return;
+      }
+
+      feedContainer.innerHTML = "";
+      filtered.forEach((post) => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const typeLabels = {
+          text: "পোস্ট",
+          image: "ছবি",
+          video: "ভিডিও",
+          file: "ফাইল",
+          app: "অ্যাপস (APK)"
+        };
+
+        let mediaHTML = "";
+        if (post.type === "image" && post.mediaUrl) {
+          mediaHTML = `<img class="media-preview" src="${post.mediaUrl}" alt="${post.title || 'Image'}" />`;
+        } else if (post.type === "video" && post.mediaUrl) {
+          mediaHTML = `<video class="media-preview" src="${post.mediaUrl}" controls preload="metadata"></video>`;
+        }
+
+        let appPriceHTML = "";
+        if (post.type === "app") {
+          const isPaid = Number(post.price) > 0;
+          appPriceHTML = `
+            <div class="price-box">
+              <div>
+                <div class="price-tag">${isPaid ? `দাম: ৳${post.price}` : "ফ্রি অ্যাপ (Free)"}</div>
+                ${isPaid ? `<div class="bkash-info">বিকাশ নম্বর: <strong>${post.bkash || defaultBkashNumber}</strong></div>` : ""}
+              </div>
+            </div>
+          `;
+        }
+
+        let actionsHTML = "";
+        if (post.mediaUrl) {
+          actionsHTML += `<a class="dl-link" href="${post.mediaUrl}" download="${post.fileName || 'file'}" target="_blank">ডাউনলোড করুন</a>`;
+        }
+        if (post.type === "app" && Number(post.price) > 0) {
+          actionsHTML += `<button class="buy-btn" data-id="${post.id}">বিকাশে কিনুন</button>`;
+        }
+        if (isAdmin) {
+          actionsHTML += `<button class="del-post-btn" data-del="${post.id}">রিমুভ</button>`;
+        }
+
+        card.innerHTML = `
+          <div class="card-header">
+            <div>
+              <span class="badge ${post.type === 'app' ? 'app' : ''}">${typeLabels[post.type] || 'পোস্ট'}</span>
+              <span style="font-size:11px;color:var(--muted);margin-left:6px;">${post.createdAt || ""}</span>
+            </div>
+          </div>
+          ${post.title ? `<h3 class="card-title">${escapeHTML(post.title)}</h3>` : ""}
+          ${post.desc ? `<div class="card-desc">${escapeHTML(post.desc)}</div>` : ""}
+          ${mediaHTML}
+          ${appPriceHTML}
+          ${actionsHTML ? `<div class="card-actions">${actionsHTML}</div>` : ""}
+        `;
+
+        // Buy button event
+        const buyBtn = card.querySelector(".buy-btn");
+        if (buyBtn) {
+          buyBtn.onclick = () => openOrderModal(post);
+        }
+
+        // Delete button event (Admin only)
+        const delBtn = card.querySelector(".del-post-btn");
+        if (delBtn) {
+          delBtn.onclick = async () => {
+            if (confirm("আপনি কি নিশ্চিতভাবে এই পোস্টটি রিমুভ করতে চান?")) {
+              await remove(ref(db, `posts/${post.id}`));
+            }
+          };
+        }
+
+        feedContainer.appendChild(card);
+      });
+    }
+
+    // bKash Order Modal Logic
+    function openOrderModal(post) {
+      selectedOrderApp = post;
+      const bkashNum = post.bkash || defaultBkashNumber;
+      document.getElementById("modalAppInfo").innerHTML = `অ্যাপস: <strong>${escapeHTML(post.title)}</strong><br>পেমেন্ট পরিমাণ: <strong>৳${post.price}</strong>`;
+      document.getElementById("modalBkashNumber").textContent = bkashNum;
+      document.getElementById("bkashModal").classList.add("show");
+    }
+
+    document.getElementById("copyBkashBtn").onclick = () => {
+      const num = document.getElementById("modalBkashNumber").textContent;
+      navigator.clipboard.writeText(num);
+      alert("বিকাশ নম্বর কপি হয়েছে: " + num);
+    };
+
+    document.getElementById("closeModalBtn").onclick = () => {
+      document.getElementById("bkashModal").classList.remove("show");
+    };
+
+    document.getElementById("submitOrderBtn").onclick = async () => {
+      const contact = document.getElementById("buyerContact").value.trim();
+      const sender = document.getElementById("buyerSenderNum").value.trim();
+      const trxId = document.getElementById("buyerTrxId").value.trim();
+
+      if (!contact || !sender || !trxId) {
+        alert("সবগুলো ঘর সঠিকভাবে পূরণ করুন।");
+        return;
+      }
+
+      await push(ordersRef, {
+        appTitle: selectedOrderApp.title,
+        price: selectedOrderApp.price,
+        contact,
+        sender,
+        trxId,
+        time: new Date().toLocaleString("bn-BD")
+      });
+
+      document.getElementById("buyerContact").value = "";
+      document.getElementById("buyerSenderNum").value = "";
+      document.getElementById("buyerTrxId").value = "";
+      document.getElementById("bkashModal").classList.remove("show");
+      alert("আপনার পেমেন্ট তথ্য জমা হয়েছে! অ্যাডমিন যাচাই করে আপনাকে অ্যাপস দিয়ে দেবেন।");
+    };
+
+    // Load Orders in Admin Panel
+    onValue(ordersRef, (snap) => {
+      const ordersList = document.getElementById("ordersList");
+      if (!snap.exists()) {
+        ordersList.innerHTML = "কোনো অর্ডার নেই।";
+        return;
+      }
+      ordersList.innerHTML = "";
+      snap.forEach((child) => {
+        const o = child.val();
+        const div = document.createElement("div");
+        div.className = "order-item";
+        div.innerHTML = `
+          <strong>${escapeHTML(o.appTitle)} (৳${o.price})</strong><br>
+          কাস্টমার: ${escapeHTML(o.contact)} | বিকাশ: ${escapeHTML(o.sender)}<br>
+          TrxID: <span style="color:#00f0ff;">${escapeHTML(o.trxId)}</span> (${o.time})
+          <br><button data-oid="${child.key}" style="margin-top:6px;background:#ef4444;color:#fff;border:none;padding:4px 8px;border-radius:5px;cursor:pointer;font-size:11px;">অর্ডার রিমুভ</button>
+        `;
+        div.querySelector("button").onclick = async () => {
+          await remove(ref(db, `orders/${child.key}`));
+        };
+        ordersList.appendChild(div);
+      });
+    });
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    updateAdminUI();
+  </script>
+</body>
+</html>
