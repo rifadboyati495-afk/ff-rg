@@ -533,7 +533,10 @@
   <div class="modal-bg" id="loginModal">
     <div class="modal-box" style="border-color:var(--neon);">
       <h3 style="margin-top:0;color:var(--neon);">অ্যাডমিন লগইন</h3>
-      <p style="font-size:13px;color:var(--muted);">পোস্ট আপলোড, প্রোফাইল পরিবর্তন বা রিমুভ করতে পাসওয়ার্ড দিন।</p>
+      <p style="font-size:13px;color:var(--muted);">Firebase-এ সেট করা অ্যাডমিন ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন।</p>
+      <label>অ্যাডমিন ইমেইল</label>
+      <input type="email" id="adminEmailInput" placeholder="admin@example.com" />
+      <label>অ্যাডমিন পাসওয়ার্ড</label>
       <input type="password" id="adminPassInput" placeholder="অ্যাডমিন পাসওয়ার্ড লিখুন..." />
       <div style="display:flex;gap:10px;margin-top:12px;">
         <button class="btn btn-primary" id="verifyAdminBtn" style="margin-top:0;">লগইন</button>
@@ -552,24 +555,33 @@
       onValue,
       remove
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-    // অ্যাডমিন পাসওয়ার্ড (চাইলে পরিবর্তন করতে পারবেন)
-    const ADMIN_PASSWORD = "rifad123";
-
-    // আপনার Firebase Realtime Database কনফিগারেশন
+    // আপনার Firebase কনফিগারেশন (পাসওয়ার্ড এখানে নেই—Firebase Authentication-এ থাকবে)
     const firebaseConfig = {
+      apiKey: "AIzaSyBKxtc7KWiv4x2-sOwy6CZeJTIEsD7-dD0",
+      authDomain: "rg-rifad.firebaseapp.com",
+      databaseURL: "https://rg-rifad-default-rtdb.firebaseio.com",
       projectId: "rg-rifad",
-      databaseURL: "https://rg-rifad-default-rtdb.firebaseio.com"
+      storageBucket: "rg-rifad.firebasestorage.app",
+      messagingSenderId: "607906157779",
+      appId: "1:607906157779:web:671b699f97189b99207026"
     };
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
+    const auth = getAuth(app);
 
     const profileRef = ref(db, "siteProfile");
     const postsRef = ref(db, "posts");
     const ordersRef = ref(db, "orders");
 
-    let isAdmin = sessionStorage.getItem("rg_admin") === "1";
+    let isAdmin = false;
     let currentFilter = "all";
     let allPosts = [];
     let defaultBkashNumber = "01XXXXXXXXX";
@@ -599,6 +611,11 @@
       }
       renderPosts();
     }
+
+    onAuthStateChanged(auth, (user) => {
+      isAdmin = Boolean(user);
+      updateAdminUI();
+    });
 
     function openAdminLoginPrompt() {
       if (isAdmin) {
@@ -640,23 +657,24 @@
       loginModal.classList.remove("show");
     };
 
-    document.getElementById("verifyAdminBtn").onclick = () => {
+    document.getElementById("verifyAdminBtn").onclick = async () => {
+      const email = document.getElementById("adminEmailInput").value.trim();
       const pass = document.getElementById("adminPassInput").value;
-      if (pass === ADMIN_PASSWORD) {
-        isAdmin = true;
-        sessionStorage.setItem("rg_admin", "1");
+      if (!email || !pass) {
+        alert("ইমেইল এবং পাসওয়ার্ড দিন।");
+        return;
+      }
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
         loginModal.classList.remove("show");
         document.getElementById("adminPassInput").value = "";
-        updateAdminUI();
-      } else {
-        alert("ভুল পাসওয়ার্ড!");
+      } catch (e) {
+        alert("ইমেইল বা পাসওয়ার্ড সঠিক নয়!");
       }
     };
 
-    document.getElementById("logoutAdminBtn").onclick = () => {
-      isAdmin = false;
-      sessionStorage.removeItem("rg_admin");
-      updateAdminUI();
+    document.getElementById("logoutAdminBtn").onclick = async () => {
+      await signOut(auth);
     };
 
     // Dynamic Form Fields by Post Type
@@ -702,6 +720,10 @@
 
     // Save Site Profile
     document.getElementById("saveProfileBtn").onclick = async () => {
+      if (!auth.currentUser) {
+        alert("আগে অ্যাডমিন লগইন করুন।");
+        return;
+      }
       const name = document.getElementById("editSiteName").value.trim() || "RG Rifad Official";
       const bio = document.getElementById("editSiteBio").value.trim() || "Apps, Videos, Files & Digital Store";
       const bkash = document.getElementById("editDefaultBkash").value.trim() || "01XXXXXXXXX";
@@ -723,6 +745,10 @@
 
     // Publish New Post
     document.getElementById("publishPostBtn").onclick = async () => {
+      if (!auth.currentUser) {
+        alert("আগে অ্যাডমিন লগইন করুন।");
+        return;
+      }
       const type = postType.value;
       const title = document.getElementById("postTitle").value.trim();
       const desc = document.getElementById("postDesc").value.trim();
@@ -868,6 +894,7 @@
         const delBtn = card.querySelector(".del-post-btn");
         if (delBtn) {
           delBtn.onclick = async () => {
+            if (!auth.currentUser) return;
             if (confirm("আপনি কি নিশ্চিতভাবে এই পোস্টটি রিমুভ করতে চান?")) {
               await remove(ref(db, `posts/${post.id}`));
             }
@@ -942,6 +969,7 @@
           <br><button data-oid="${child.key}" style="margin-top:6px;background:#ef4444;color:#fff;border:none;padding:4px 8px;border-radius:5px;cursor:pointer;font-size:11px;">অর্ডার রিমুভ</button>
         `;
         div.querySelector("button").onclick = async () => {
+          if (!auth.currentUser) return;
           await remove(ref(db, `orders/${child.key}`));
         };
         ordersList.appendChild(div);
@@ -959,4 +987,4 @@
     updateAdminUI();
   </script>
 </body>
-</html>
+  </html>
